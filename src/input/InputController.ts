@@ -18,6 +18,7 @@ export class InputController {
   private readonly heldLegs = new Set<LegId>();
   private readonly callbacks: InputCallbacks;
   private boundTarget: Window | null = null;
+  private pendingJump = false;
 
   constructor(callbacks: InputCallbacks = {}) {
     this.callbacks = callbacks;
@@ -69,8 +70,17 @@ export class InputController {
     }
   }
 
+  consumeJump(): boolean {
+    if (!this.pendingJump) {
+      return false;
+    }
+    this.pendingJump = false;
+    return true;
+  }
+
   clearAll(): void {
     this.heldLegs.clear();
+    this.pendingJump = false;
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -86,6 +96,15 @@ export class InputController {
       const legId = KEY_TO_LEG[event.code as LegKeyCode];
       if (!this.heldLegs.has(legId)) {
         this.heldLegs.add(legId);
+        this.callbacks.onAnyLegAction?.();
+      }
+      return;
+    }
+
+    if (event.code === 'Space') {
+      event.preventDefault();
+      if (!event.repeat) {
+        this.pendingJump = true;
         this.callbacks.onAnyLegAction?.();
       }
       return;

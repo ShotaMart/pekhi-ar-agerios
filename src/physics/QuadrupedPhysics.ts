@@ -75,6 +75,7 @@ export interface StepEvents {
   liftedLegs: LegId[];
   torsoBumpedObstacle: boolean;
   trampolineBounced: boolean;
+  jumped: boolean;
   reachedCheckpoint: number | null;
 }
 
@@ -134,6 +135,8 @@ export class QuadrupedPhysics {
   private simTimeSec = 0;
   private currentCheckpointIndex = 0;
   private trampolineCooldownSec = 0;
+  private jumpCooldownSec = 0;
+  private jumpCoyoteSec = 0;
   private onSlimePuddle = false;
   private inWindZone = false;
   private squashY = 1.0;
@@ -431,6 +434,8 @@ export class QuadrupedPhysics {
       this.simTimeSec = 0;
     }
     this.trampolineCooldownSec = 0;
+    this.jumpCooldownSec = 0;
+    this.jumpCoyoteSec = 0;
     this.onSlimePuddle = false;
     this.inWindZone = false;
     this.squashY = 1.0;
@@ -494,11 +499,17 @@ export class QuadrupedPhysics {
     }
   }
 
-  step(pressedLegs: Record<LegId, boolean>): StepEvents {
+  step(pressedLegs: Record<LegId, boolean>, jumpRequested = false): StepEvents {
     const dt = PHYSICS_CONFIG.fixedDt;
     this.simTimeSec += dt;
     if (this.trampolineCooldownSec > 0) {
       this.trampolineCooldownSec = Math.max(0, this.trampolineCooldownSec - dt);
+    }
+    if (this.jumpCooldownSec > 0) {
+      this.jumpCooldownSec = Math.max(0, this.jumpCooldownSec - dt);
+    }
+    if (this.jumpCoyoteSec > 0) {
+      this.jumpCoyoteSec = Math.max(0, this.jumpCoyoteSec - dt);
     }
 
     const torsoPos = this.torso.translation();
@@ -532,6 +543,7 @@ export class QuadrupedPhysics {
     const liftedLegs: LegId[] = [];
     let torsoBumpedObstacle = false;
     let trampolineBounced = false;
+    let jumped = false;
     let reachedCheckpoint: number | null = null;
 
     // 1. Update contact status, slime puddles, and conveyor belt contact
@@ -808,6 +820,35 @@ export class QuadrupedPhysics {
       }
     }
 
+    // 5b. Spacebar Jelly Jump (requires grounded feet or coyote window + cooldown)
+    if (groundedCount >= 2) {
+      this.jumpCoyoteSec = PHYSICS_CONFIG.jumpCoyoteTimeSec;
+    }
+    if (
+      jumpRequested &&
+      this.jumpCooldownSec <= 0 &&
+      (groundedCount >= 2 || this.jumpCoyoteSec > 0)
+    ) {
+      const jumpVx = torsoVel.x * 0.92 + fwdX * PHYSICS_CONFIG.jumpForwardBoost;
+      const jumpVz = torsoVel.z * 0.92 + fwdZ * PHYSICS_CONFIG.jumpForwardBoost;
+      this.torso.setLinvel({ x: jumpVx, y: PHYSICS_CONFIG.jumpVelocityY, z: jumpVz }, true);
+      for (const legId of LEG_ORDER) {
+        this.feet[legId].body.setLinvel(
+          {
+            x: torsoVel.x * 0.85 + fwdX * PHYSICS_CONFIG.jumpForwardBoost,
+            y: PHYSICS_CONFIG.jumpVelocityY * 0.94,
+            z: torsoVel.z * 0.85 + fwdZ * PHYSICS_CONFIG.jumpForwardBoost,
+          },
+          true,
+        );
+      }
+      this.jumpCooldownSec = PHYSICS_CONFIG.jumpCooldownSec;
+      this.jumpCoyoteSec = 0;
+      this.squashY = 0.68;
+      this.squashVelY = 2.8;
+      jumped = true;
+    }
+
     // 6. Ground-gated robust balance & forward-facing self-righting assist
     if (groundedCount > 0) {
       const supportFactor = groundedCount / 4;
@@ -849,6 +890,7 @@ export class QuadrupedPhysics {
     // and speed is already low, apply gentle linear damping so creature never creeps unprompted.
     const anyPressed = pressedLegs.FL || pressedLegs.BL || pressedLegs.FR || pressedLegs.BR;
     if (
+      !jumped &&
       !anyPressed &&
       groundedCount >= 3 &&
       !this.onSlimePuddle &&
@@ -892,6 +934,7 @@ export class QuadrupedPhysics {
       liftedLegs,
       torsoBumpedObstacle,
       trampolineBounced,
+      jumped,
       reachedCheckpoint,
     };
   }

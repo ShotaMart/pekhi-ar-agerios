@@ -102,6 +102,40 @@ describe('InputController layout-independence, checkpoints, and safety', () => {
       preventDefault: vi.fn(),
     });
     expect(onFullRestart).toHaveBeenCalledTimes(1);
+
+    // Space queues one-shot jump (ignoring repeats), clears on blur
+    listeners.keydown[0]({
+      code: 'Space',
+      key: ' ',
+      repeat: false,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      preventDefault: vi.fn(),
+    });
+    listeners.keydown[0]({
+      code: 'Space',
+      key: ' ',
+      repeat: true,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      preventDefault: vi.fn(),
+    });
+    expect(input.consumeJump()).toBe(true);
+    expect(input.consumeJump()).toBe(false);
+
+    listeners.keydown[0]({
+      code: 'Space',
+      key: ' ',
+      repeat: false,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      preventDefault: vi.fn(),
+    });
+    listeners.blur[0]({});
+    expect(input.consumeJump()).toBe(false);
   });
 });
 

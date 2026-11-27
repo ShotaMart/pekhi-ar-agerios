@@ -140,6 +140,30 @@ describe('QuadrupedPhysics — B.O.B. slime marathon mechanics', () => {
     sim.dispose();
   });
 
+  it('jumps high on Space request without mid-air double jumping and lands upright', async () => {
+    const sim = await QuadrupedPhysics.create();
+    const start = sim.getSnapshot();
+
+    const jumpEv = sim.step(NONE_PRESSED, true);
+    expect(jumpEv.jumped).toBe(true);
+
+    stepSeconds(sim, 0.25, NONE_PRESSED);
+    const midAir = sim.getSnapshot();
+    expect(midAir.torsoPos.y).toBeGreaterThan(start.torsoPos.y + 1.0);
+    expect(midAir.emotion).toBe('flying');
+
+    // Mid-air jump request must not trigger while airborne after coyote window
+    stepSeconds(sim, 0.2, NONE_PRESSED);
+    const midAirAgain = sim.step(NONE_PRESSED, true);
+    expect(midAirAgain.jumped).toBe(false);
+
+    stepSeconds(sim, 1.4, NONE_PRESSED);
+    const landed = sim.getSnapshot();
+    expect(landed.groundedCount).toBeGreaterThanOrEqual(3);
+    expect(Math.abs(landed.yaw)).toBeLessThan(0.25);
+    sim.dispose();
+  });
+
   it('walks past Zone 1 hurdles and rides the conveyor belt smoothly', async () => {
     const sim = await QuadrupedPhysics.create();
     const startZ = sim.getSnapshot().torsoPos.z;

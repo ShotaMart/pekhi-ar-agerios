@@ -53,6 +53,12 @@ export const PHYSICS_CONFIG = {
   activeDriveDurationSec: 0.72,
   maxReactionFractionToTorso: 0.85,
 
+  // Spacebar jelly jump
+  jumpVelocityY: 8.8,
+  jumpForwardBoost: 1.5,
+  jumpCooldownSec: 0.42,
+  jumpCoyoteTimeSec: 0.14,
+
   // Balance & course alignment assists (keeps creature upright & facing forward unless all 4 lifted)
   uprightAssistGain: 28.0,
   uprightAssistDamping: 5.5,

@@ -232,13 +232,16 @@ async function bootstrap(): Promise<void> {
 
     while (accumulatorSec >= PHYSICS_CONFIG.fixedDt) {
       prevSnapshot = currSnapshot;
-      const stepEvents = physics.step(pressedLegs);
+      const stepEvents = physics.step(pressedLegs, input.consumeJump());
       currSnapshot = physics.getSnapshot();
 
       if (phase === 'playing') {
         elapsedMs += PHYSICS_CONFIG.fixedDt * 1000;
       }
 
+      if (stepEvents.jumped) {
+        sound.playJumpBoing();
+      }
       if (stepEvents.liftedLegs.length > 0) {
         sound.playStepLift();
       }

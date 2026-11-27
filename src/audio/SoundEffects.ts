@@ -90,6 +90,24 @@ export class SoundEffects {
     osc.stop(now + 0.16);
   }
 
+  playJumpBoing(): void {
+    if (!this.canPlay()) return;
+    const ctx = this.ctx!;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(480, now + 0.11);
+    osc.frequency.exponentialRampToValueAtTime(290, now + 0.2);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+  }
+
   playTrampolineBoing(): void {
     if (!this.canPlay()) return;
     const ctx = this.ctx!;
