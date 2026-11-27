@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%23009dff'/%3E%3Ccircle cx='24' cy='26' r='6' fill='%23fff'/%3E%3Ccircle cx='40' cy='27' r='5' fill='%23fff'/%3E%3Ccircle cx='25' cy='26' r='2.5' fill='%230b1017'/%3E%3Ccircle cx='40' cy='27' r='2.2' fill='%230b1017'/%3E%3Ccircle cx='21' cy='46' r='6' fill='%2347d9ff'/%3E%3C/svg%3E"
+    />
+    <title>ფეხი არ აგერიოს! — B.O.B. ლორწოვანი 3D მარათონი</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div class="hud-top-left" aria-live="polite">
+        <div class="hud-pill hud-distance" id="hud-distance">0 m • ლაბორატორია</div>
+        <div class="hud-pill hud-time-group">
+          <span class="hud-timer" id="hud-timer">0.0 წმ</span>
+          <span class="hud-cp" id="hud-cp">ჩექპოინტი: 0/12</span>
+          <span class="hud-best" id="hud-best">რეკორდი: —</span>
+        </div>
+        <div class="hud-status-badge hidden" id="hud-status">სრიალა ლორწო!</div>
+      </div>
+
+      <div class="hud-top-right">
+        <button type="button" class="hud-btn" id="btn-mute" tabindex="-1" title="ხმა (M)">
+          🔊 ხმა
+        </button>
+        <button type="button" class="hud-btn" id="btn-reset" tabindex="-1" title="დაბრუნება ჩექპოინტზე (R)">
+          ↺ ჩექპოინტი (R)
+        </button>
+        <button type="button" class="hud-btn hud-btn-warn" id="btn-full-restart" tabindex="-1" title="სრული თავიდან დაწყება (Shift+R)">
+          ⟲ 0 m
+        </button>
+      </div>
+
+      <div class="cp-toast hidden" id="cp-toast">ჩექპოინტი #1!</div>
+
+      <div class="hud-bottom-left" aria-label="ფეხების მართვის სქემა">
+        <div class="keycap-grid">
+          <button type="button" class="keycap" data-leg="FL" id="key-FL" tabindex="-1">
+            <span class="key-letter">Q</span>
+            <span class="key-dot" id="dot-FL"></span>
+          </button>
+          <button type="button" class="keycap" data-leg="FR" id="key-FR" tabindex="-1">
+            <span class="key-letter">O</span>
+            <span class="key-dot" id="dot-FR"></span>
+          </button>
+          <button type="button" class="keycap" data-leg="BL" id="key-BL" tabindex="-1">
+            <span class="key-letter">W</span>
+            <span class="key-dot" id="dot-BL"></span>
+          </button>
+          <button type="button" class="keycap" data-leg="BR" id="key-BR" tabindex="-1">
+            <span class="key-letter">P</span>
+            <span class="key-dot" id="dot-BR"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-hint" id="hud-hint">
+        მარცხენა ფეხები: <strong>Q / W</strong> &nbsp;•&nbsp; მარჯვენა ფეხები: <strong>O / P</strong>
+        &nbsp;•&nbsp; ჩექპოინტი: <strong>R</strong> &nbsp;•&nbsp; სრული თავიდან: <strong>Shift+R</strong>
+      </div>
+
+      <div class="finish-overlay hidden" id="finish-overlay" role="dialog" aria-modal="true">
+        <div class="finish-card">
+          <div class="finish-badge" id="finish-badge">ფინიში!</div>
+          <h1 class="finish-title">ხომალდის ჟელეს ტროფეიმდე მიაღწიე!</h1>
+          <div class="finish-stats">
+            <div class="stat-box">
+              <span class="stat-label">მიმდინარე დრო</span>
+              <span class="stat-value" id="finish-time">0.0 წმ</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">საუკეთესო დრო</span>
+              <span class="stat-value" id="finish-best">0.0 წმ</span>
+            </div>
+          </div>
+          <button type="button" class="finish-btn" id="btn-play-again" tabindex="-1">
+            ახალი მარათონი (0 m)
+          </button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
